@@ -1,0 +1,56 @@
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+const BLOG_URL = "https://blogjournal1995.weebly.com/blog/icd-soft-review-2023-so-popular-but-is-it-any-good";
+
+// Step 1: User lands here
+app.get('/precheck', (req, res) => {
+
+  // Send tiny holding page
+  res.send(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="UTF-8" />
+      </head>
+      <body>
+        <script>
+          let stayed = false;
+
+          // After 1 second notify server
+          setTimeout(() => {
+            stayed = true;
+            fetch('/confirm', { method: 'POST' })
+              .then(() => {
+                window.location.href = "${BLOG_URL}";
+              });
+          }, 1000);
+
+          // If user leaves before 1 second
+          window.addEventListener("beforeunload", function () {
+            if (!stayed) {
+              navigator.sendBeacon('/bounce');
+            }
+          });
+        </script>
+      </body>
+    </html>
+  `);
+});
+
+// If user stayed 1 second
+app.post('/confirm', (req, res) => {
+  res.status(200).end();
+});
+
+// If user left early → 204
+app.post('/bounce', (req, res) => {
+  res.status(204).end();
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log("Server running on port " + PORT);
+});
